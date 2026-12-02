@@ -53,7 +53,7 @@ def main() -> None:
     planned = [Path(f) for f in COPY_FILES if (SRC / f).exists()] + [Path("settings.json")]
     for d in COPY_DIRS:
         if (SRC / d).is_dir():
-            planned += [p.relative_to(SRC) for p in (SRC / d).rglob("*") if p.is_file()]
+            planned += [p.relative_to(SRC) for p in (SRC / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts]
     to_backup = [rel for rel in planned if (DEST / rel).is_file()]
     if to_backup and not DRY:
         for rel in to_backup:
@@ -74,7 +74,8 @@ def main() -> None:
         if (SRC / d).is_dir():
             print(f"  sync   {d}/")
             if not DRY:
-                shutil.copytree(SRC / d, DEST / d, dirs_exist_ok=True)
+                shutil.copytree(SRC / d, DEST / d, dirs_exist_ok=True,
+                                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
     # 3. merge settings.json
     ours = json.loads((SRC / "settings.template.json").read_text(encoding="utf-8"))
@@ -86,7 +87,9 @@ def main() -> None:
         if isinstance(obj, list):
             return [fill(v) for v in obj]
         if isinstance(obj, str):
-            return obj.replace("{{PYTHON}}", f'"{py}"').replace("{{CLAUDE_DIR}}", claude_dir)
+            return (obj.replace("{{PYTHON_EXE}}", py)          # exec form (hooks with args): no quotes
+                       .replace("{{PYTHON}}", f'"{py}"')         # shell form: quoted for spaces
+                       .replace("{{CLAUDE_DIR}}", claude_dir))
         return obj
 
     ours = fill(ours)

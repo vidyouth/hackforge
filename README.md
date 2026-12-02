@@ -7,10 +7,17 @@ Agents, skills, hooks, MCP config and rules that turn Claude Code into a gated b
 ```powershell
 cd C:\projects\hackforge
 python install.py --dry-run   # preview
+python setup.py "msg"         # validate + test + install + MCP + git commit (all-in-one)
 python tests/validate.py      # check agents/skills are well-formed
+python tests/test_hooks.py    # 44 hook behaviour tests
 python install.py             # backs up ~/.claude, then installs + merges settings
 ```
 Then start a **new** Claude Code session.
+
+## One-time MCP setup
+```powershell
+claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp
+```
 
 ## Layout
 | Path | What |
@@ -21,11 +28,13 @@ Then start a **new** Claude Code session.
 | `global/statusline.py` | Model, context %, 5h/7d usage, cost, branch |
 | `global/agents/` | 8 subagents: architect, backend/frontend/ai engineers, researcher, reviewer, qa-tester, demo-producer |
 | `global/skills/` | Pipeline commands (/kickoff … /retro) + knowledge skills |
-| `tests/validate.py` | Lints agent/skill frontmatter and cross-references |
+| `global/hooks/` | guard (safety), format, session_context, stop_gate (quality gate + night shift), notify |
+| `global/skills/kickoff/templates/` | Per-project config: .mcp.json (Playwright, shadcn, Supabase), settings, quality gate |
+| `tests/` | validate.py (agents/skills lint) + test_hooks.py (hook behaviour) |
 | `docs/lessons/` | What each capability is + when to use it |
 
 ## Build log
 - [x] Session 1: foundations (CLAUDE.md, settings, permissions, status line, installer)
 - [x] Session 2: agents + pipeline skills
-- [ ] Session 3: hooks + MCP + Night Shift runner
+- [x] Session 3: hooks + MCP + /night-shift
 - [ ] Night: starter template built with the pipeline

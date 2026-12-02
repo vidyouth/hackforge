@@ -43,5 +43,81 @@
     "type": "command",
     "command": "{{PYTHON}} {{CLAUDE_DIR}}/statusline.py",
     "padding": 1
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON_EXE}}",
+            "args": [
+              "{{CLAUDE_DIR}}/hooks/guard.py"
+            ],
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON_EXE}}",
+            "args": [
+              "{{CLAUDE_DIR}}/hooks/format.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON_EXE}}",
+            "args": [
+              "{{CLAUDE_DIR}}/hooks/session_context.py"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON_EXE}}",
+            "args": [
+              "{{CLAUDE_DIR}}/hooks/stop_gate.py"
+            ],
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|idle_prompt|quota_auto_resume_stale|quota_auto_resume_disabled|agent_needs_input",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON_EXE}}",
+            "args": [
+              "{{CLAUDE_DIR}}/hooks/notify.py"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ]
   }
 }

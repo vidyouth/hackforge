@@ -15,6 +15,11 @@ Input: $ARGUMENTS (a file path or pasted problem statement). If empty, ask me fo
 - `git init` if not a repo. Create `docs/`, `backend/`, `frontend/` folders (empty is fine).
 - Create the project `CLAUDE.md` from [templates/PROJECT_CLAUDE.md](templates/PROJECT_CLAUDE.md), filling the problem one-liner.
 - Copy the raw problem statement into `docs/PROBLEM_STATEMENT_RAW.md` verbatim.
+- Copy project config from [templates/](templates/) (don't overwrite existing files):
+  - `templates/claude-settings.json` → `.claude/settings.json` (project permissions, claude.ai connectors off to save context)
+  - `templates/quality-gate.json` → `.claude/quality-gate.json` (Stop-hook test gate; skips parts that don't exist yet)
+  - `templates/mcp.json` → `.mcp.json` (Playwright, shadcn, Supabase). Ask me for the Supabase project ref (Project Settings → General → Project ID) and replace `__SUPABASE_PROJECT_REF__`; if I don't have it yet, add a `human` task.
+- `.gitignore` must include `.env`, `.env.*`, `!.env.example`, `node_modules/`, `.venv/`, `.claude/settings.local.json`, `.claude/night-shift.state.json`.
 
 ## 2. Analyze → write `docs/PROBLEM.md`
 1. **Restated problem** in 3 sentences: who hurts, how much (find or estimate a number), why now.

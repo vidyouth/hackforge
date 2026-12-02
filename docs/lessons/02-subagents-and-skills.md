@@ -19,7 +19,7 @@ effort: high
 ---
 You are ... (its instructions)
 ```
-**How to call:** automatic (Claude matches the `description`), or explicit: "use the reviewer agent to…", or `@"reviewer (agent)"`. `/agents` lists/edits them.
+**How to call:** automatic (Claude matches the `description`), or explicit: "use the reviewer agent to…", or `@"reviewer (agent)"`. In v2.1.334+ the `/agents` wizard is gone: edit the files directly; `/context` shows how many agents loaded.
 
 **Why they help:**
 1. **Context isolation**: a researcher reads 20 web pages; your main chat only receives a 20-line brief. Main context stays clean → better quality, longer sessions.
@@ -64,7 +64,7 @@ you ──/kickoff──► main (Opus) ──► docs/PROBLEM.md ──► you 
 The files in `docs/` are the shared memory between agents. That's why every agent reads docs instead of relying on chat history.
 
 ## Try it (verification)
-1. `/agents` → all 8 HackForge agents listed under user agents.
+1. `/context` → shows "8 agents" (Custom agents ≈ 600 tokens).
 2. Type `/` → see kickoff, research, architect, plan-tasks, build, verify, ship-demo, retro.
 3. Ask: "What skills and agents do you have available? One line each." → it should know the knowledge skills.
 4. Ask: "Use the researcher agent: what is the current recommended way to install shadcn/ui with Vite? Brief only." → watch it delegate and come back with a short cited brief (and how little your context grew: `/context`).
