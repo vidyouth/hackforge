@@ -17,7 +17,7 @@
 - API contract changes go through docs/API.md first, then both sides.
 
 ## Pipeline
-/kickoff → /research → /architect (human approves) → /plan-tasks (human approves) → /build → /verify → /ship-demo → /retro
+/kickoff → /research → /architect (human approves) → /ui-design (human approves the look) → /plan-tasks (human approves) → /build → /verify → /ship-demo → /retro
 Git tags `demo-safe-*` mark versions that demo correctly. Never break the latest demo-safe path.
 
 ## Project rules

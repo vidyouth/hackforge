@@ -1,7 +1,7 @@
 # HackForge: my reusable AI engineering workspace for Claude Code
 
 Agents, skills, hooks, MCP config and rules that turn Claude Code into a gated build pipeline:
-`/kickoff → /research → /architect → /plan-tasks → /build → /verify → /ship-demo → /retro`
+`/kickoff → /research → /architect → /ui-design → /plan-tasks → /build → /verify → /ship-demo → /retro`
 
 ## Install / update
 ```powershell
@@ -27,7 +27,7 @@ claude mcp add --scope user --transport http context7 https://mcp.context7.com/m
 | `global/settings.template.json` | Model, permissions, status line (merged, never overwrites) |
 | `global/statusline.py` | Model, context %, 5h/7d usage, cost, branch |
 | `global/agents/` | 8 subagents: architect, backend/frontend/ai engineers, researcher, reviewer, qa-tester, demo-producer |
-| `global/skills/` | Pipeline commands (/kickoff … /retro) + knowledge skills |
+| `global/skills/` | Pipeline commands (/kickoff … /retro, /ui-design, /night-shift) + knowledge skills + vendored design skills (frontend-design by Anthropic, web-design-guidelines by Vercel; see each SOURCE.md) |
 | `global/hooks/` | guard (safety), format, session_context, stop_gate (quality gate + night shift), notify |
 | `global/skills/kickoff/templates/` | Per-project config: .mcp.json (Playwright, shadcn, Supabase), settings, quality gate |
 | `tests/` | validate.py (agents/skills lint) + test_hooks.py (hook behaviour) |

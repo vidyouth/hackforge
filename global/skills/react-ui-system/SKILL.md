@@ -7,7 +7,7 @@ description: Design system and conventions for polished React + TypeScript (Vite
 
 Verify exact library APIs with Context7 / shadcn MCP when available.
 
-## Design tokens first (decide once per project, in `frontend/src/styles/design-tokens.md` + Tailwind theme / CSS variables)
+## Design tokens first: they come from the approved docs/DESIGN.md (made by /ui-design). Implement them once as CSS variables + Tailwind theme; never hard-code colors/sizes in components. Defaults below apply only if DESIGN.md is silent.
 - **One** accent color + neutrals; semantic colors for success/warn/danger. Dark mode by default for dashboards.
 - Type scale: 12/14/16/20/24/32/48. Body 14-16. Max 2 font weights per screen region.
 - Spacing on a 4px grid (Tailwind default). Generous whitespace: cards `p-6`, sections `gap-6`/`gap-8`.

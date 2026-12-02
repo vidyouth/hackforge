@@ -9,7 +9,7 @@ effort: high
 
 # /plan-tasks: architecture → TODO.md
 
-Precondition: docs/ARCHITECTURE.md says `Status: APPROVED`. If not, stop.
+Precondition: docs/ARCHITECTURE.md says `Status: APPROVED`, and if there is a frontend, docs/DESIGN.md says `Status: APPROVED`. If not, stop and name the missing step.
 Context from me: $ARGUMENTS
 
 ## Write `TODO.md` in exactly this format
@@ -27,7 +27,7 @@ Lanes: backend · frontend · ai · qa · demo · human (teammates / me)
 ```
 
 ## Rules
-- M0 = repo scaffold, env setup, health check, ONE core flow end-to-end with real AI call and seed data. Nothing fancy.
+- M0 = repo scaffold, env setup, health check, design tokens + app shell per docs/DESIGN.md, ONE core flow end-to-end with real AI call and seed data. Nothing fancy.
 - Then one milestone per architecture layer (L1, L2, L3). Each milestone ends demo-able.
 - Tasks are 20-60 min of agent work, touch one lane, and have AC that a command or screenshot can prove.
 - Mark tasks that can run in parallel by having no deps between them (backend and frontend both build against docs/API.md).

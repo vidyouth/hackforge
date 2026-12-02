@@ -14,4 +14,4 @@ disable-model-invocation: true
    - the component diagram (render the Mermaid as text) and the L0-L3 layer plan,
    - top 3 risks and the open questions,
    - "Approve, or tell me what to change."
-5. **STOP. Do not run /plan-tasks or write code until I explicitly approve.** On approval, add `Status: APPROVED <date>` at the top of docs/ARCHITECTURE.md and commit `docs: architecture approved`.
+5. **STOP. Do not run /plan-tasks or write code until I explicitly approve.** On approval, add `Status: APPROVED <date>` at the top of docs/ARCHITECTURE.md and commit `docs: architecture approved`. Next step: `/ui-design` if there is a frontend (tell me to drop Stitch exports / reference screenshots into `frontend/design/` first), otherwise `/plan-tasks`.
