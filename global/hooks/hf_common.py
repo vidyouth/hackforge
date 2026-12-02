@@ -36,7 +36,8 @@ def run(cmd: list[str] | str, cwd: Path, timeout: int = 60, shell: bool = False)
 
 
 # ---------- TODO.md parsing (format defined by /plan-tasks) ----------
-TASK_RE = re.compile(r"^- \[(?P<st>[ x~!])\] (?P<id>T\d+) \[(?P<lane>[\w-]+)\] (?P<title>[^|]+?)\s*(\|\s*deps:\s*(?P<deps>[^|]*))?(\|.*)?$")
+TASK_RE = re.compile(r"^- \[(?P<st>[ x~!])\] (?P<id>T\d+) \[(?P<lane>[\w-]+)\] (?P<rest>.*)$")
+DEPS_RE = re.compile(r"\|\s*deps:\s*(?P<deps>[^|]*?)\s*(?=\||$)")  # titles may contain '|', so search for the deps field
 MILESTONE_RE = re.compile(r"^## (?P<m>M[\w]+)\b")
 
 
@@ -50,9 +51,15 @@ def parse_todo(root: Path) -> list[dict]:
             milestone = m.group("m")
             continue
         if t := TASK_RE.match(line.strip()):
-            deps = [d.strip() for d in re.split(r"[,\s]+", t.group("deps") or "") if re.fullmatch(r"T\d+", d.strip())]
+            rest = t.group("rest")
+            dm = None
+            for dm in DEPS_RE.finditer(rest):  # last "| deps:" field wins
+                pass
+            deps_txt = dm.group("deps") if dm else ""
+            title = (rest[: dm.start()] if dm else rest.split(" | ")[0]).strip()
+            deps = [d for d in re.findall(r"T\d+", deps_txt)]
             tasks.append({"id": t.group("id"), "status": t.group("st"), "lane": t.group("lane"),
-                          "title": t.group("title").strip(), "deps": deps, "milestone": milestone})
+                          "title": title, "deps": deps, "milestone": milestone})
     return tasks
 
 

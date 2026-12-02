@@ -15,7 +15,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from hf_common import notify, parse_todo, project_dir, read_input, ready_tasks, run  # noqa: E402
 
-MAX_IDLE = 3
+MAX_IDLE = 3            # consecutive no-progress stops...
+MIN_IDLE_SECONDS = 1800  # ...AND at least 30 min without a newly finished task before giving up
 
 
 def block(reason: str) -> None:
@@ -56,12 +57,24 @@ def night_shift(root: Path) -> None:
     tasks = parse_todo(root)
     done = sum(t["status"] == "x" for t in tasks)
     ready = ready_tasks(tasks, until=cfg.get("until"))
+    in_progress = [t["id"] for t in tasks if t["status"] == "~"]
     state_file = root / ".claude" / "night-shift.state.json"
-    state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {"last_done": -1, "idle": 0}
-    state["idle"] = 0 if done > state["last_done"] else state["idle"] + 1
+    state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
+    now = time.time()
+    state.setdefault("last_done", -1)
+    state.setdefault("idle", 0)
+    state.setdefault("last_progress", now)
+    if done > state["last_done"]:
+        state.update(idle=0, last_progress=now)
+    elif not in_progress:
+        state["idle"] += 1  # only count idleness when nothing is running
     state["last_done"] = done
     state["updated"] = time.strftime("%Y-%m-%d %H:%M:%S")
     state_file.write_text(json.dumps(state), encoding="utf-8")
+
+    if in_progress:
+        # Background agents are working; Claude is just waiting for them. Let it wait, don't nag, don't count.
+        return
 
     if not ready:
         blocked = [t["id"] for t in tasks if t["status"] == "!"]
@@ -69,7 +82,7 @@ def night_shift(root: Path) -> None:
         cfg_file.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
         notify("Night shift finished", f"{done} tasks done. Blocked: {', '.join(blocked) or 'none'}. See docs/NIGHT_REPORT.md")
         return
-    if state["idle"] >= MAX_IDLE:
+    if state["idle"] >= MAX_IDLE and now - state["last_progress"] >= MIN_IDLE_SECONDS:
         cfg["enabled"] = False
         cfg_file.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
         notify("Night shift stalled", f"No progress after {MAX_IDLE} nudges. Next ready: {ready[0]['id']}. Needs a human.")

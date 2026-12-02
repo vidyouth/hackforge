@@ -87,6 +87,17 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:  # Windows ma
     check("session_context shows progress", "1 done" in out and "T02" in out and "T03" not in out.split("next ready:")[1].split("\n")[0], out)
     check("session_context lists human tasks", "waiting on humans: T04" in out, out)
 
+    # ---- parser: '|' inside a task title must not hide its deps
+    sys.path.insert(0, str(HOOKS))
+    import hf_common
+    tricky = root / "tricky"; tricky.mkdir()
+    (tricky / "TODO.md").write_text(
+        "## M0: x\n- [x] T01 [ai] base | deps: - | AC: a\n"
+        "- [ ] T13 [ai] cache wrapper (LLM_CACHE off|read|read_write) (35m) | deps: T11, T09, T01 | AC: x | y\n")
+    tk = {x["id"]: x for x in hf_common.parse_todo(tricky)}
+    check("parser keeps deps when title contains '|'", tk["T13"]["deps"] == ["T11", "T09", "T01"], str(tk.get("T13")))
+    check("task with unmet deps is not ready", "T13" not in [x["id"] for x in hf_common.ready_tasks(list(tk.values()))])
+
     # ---- stop_gate: quality gate
     (root / ".claude").mkdir()
     (root / ".claude/quality-gate.json").write_text(json.dumps({"commands": [f'"{PY}" -c "import sys; sys.exit(1)"']}))
@@ -115,7 +126,25 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:  # Windows ma
     hook("stop_gate.py", {"stop_hook_active": True}, root)
     code, out, _ = hook("stop_gate.py", {"stop_hook_active": True}, root)
     cfg = json.loads((root / ".claude/night-shift.json").read_text())
-    check("night shift gives up after 3 no-progress nudges", '"block"' not in out and cfg["enabled"] is False, out)
+    check("night shift does NOT give up within 30 min (quick idle stops)", '"block"' in out and cfg["enabled"] is True, out)
+    st = json.loads((root / ".claude/night-shift.state.json").read_text())
+    st["last_progress"] -= 3600
+    (root / ".claude/night-shift.state.json").write_text(json.dumps(st))
+    code, out, _ = hook("stop_gate.py", {"stop_hook_active": True}, root)
+    cfg = json.loads((root / ".claude/night-shift.json").read_text())
+    check("night shift gives up after 3+ idle stops AND 30 min without progress", '"block"' not in out and cfg["enabled"] is False, out)
+
+    # background agents running ([~]) -> let Claude wait, never count as idle
+    (root / ".claude/night-shift.json").write_text(json.dumps({"enabled": True, "until": "M0"}))
+    (root / ".claude/night-shift.state.json").unlink()
+    todo_bg = (root / "TODO.md").read_text().replace("- [ ] T02", "- [~] T02")
+    (root / "TODO.md").write_text(todo_bg)
+    for _ in range(5):
+        code, out, _ = hook("stop_gate.py", {"stop_hook_active": True}, root)
+    st = json.loads((root / ".claude/night-shift.state.json").read_text())
+    cfg = json.loads((root / ".claude/night-shift.json").read_text())
+    check("night shift waits quietly while tasks are in progress", '"block"' not in out and st["idle"] == 0 and cfg["enabled"] is True, out + str(st))
+    (root / "TODO.md").write_text(todo_bg.replace("- [~] T02", "- [ ] T02"))
     (root / ".claude/night-shift.json").write_text(json.dumps({"enabled": True, "until": "M0"}))
     (root / ".claude/night-shift.state.json").unlink()
     todo = (root / "TODO.md").read_text().replace("- [ ] T02", "- [x] T02").replace("- [ ] T03", "- [!] T03")
